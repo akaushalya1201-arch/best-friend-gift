@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maheesha | Besties Forever 2027 🎉</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Sinhala', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #182848, #0b0f19);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .music-btn {
+      position: fixed; top: 18px; right: 18px; z-index: 10;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255, 215, 0, 0.25); border: 2px solid #ffd700;
+      color: #fff; font-size: 1.3rem; cursor: pointer;
+      backdrop-filter: blur(8px); transition: 0.3s;
+    }
+    .music-btn:hover { transform: scale(1.1); background: rgba(255, 215, 0, 0.45); }
+    .app-box {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 450px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+    .page { display: none; animation: fadeIn 0.4s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .page-indicator {
+      font-size: 0.8rem; color: #00f2fe; font-weight: 600;
+      margin-bottom: 12px; letter-spacing: 1px;
+    }
+    h1 { font-size: 1.85rem; color: #ffd700; margin-bottom: 12px; line-height: 1.3; }
+    h2 { font-size: 1.4rem; color: #00f2fe; margin-bottom: 14px; }
+    p { font-size: 1rem; line-height: 1.7; color: #e6e6e6; margin-bottom: 16px; }
+
+    .photo-frame {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      margin: 12px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .quote-box {
+      background: rgba(255, 215, 0, 0.1);
+      border-left: 4px solid #ffd700;
+      border-right: 4px solid #ffd700;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 16px 0;
+      font-style: italic;
+      color: #fff3b0;
+      font-size: 0.98rem;
+      line-height: 1.75;
+    }
+
+    input[type="text"] {
+      width: 100%; padding: 13px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(0,0,0,0.35); color: #fff;
+      font-size: 1rem; text-align: center; margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-block; width: 100%; padding: 13px 20px;
+      border: none; border-radius: 14px; font-size: 1rem; font-weight: 800;
+      cursor: pointer; transition: 0.25s; margin-top: 8px;
+      background: linear-gradient(45deg, #ffd700, #ff8c00); color: #0b0f19;
+    }
+    .btn:hover { transform: scale(1.02); }
+    .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; margin-top: 10px; }
+    .error-msg { color: #ff6b6b; font-size: 0.9rem; display: none; margin-top: 6px; }
+
+    .info-card {
+      background: rgba(255,255,255,0.07); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; text-align: left;
+      border-left: 4px solid #00f2fe;
+    }
+    .info-card h3 { font-size: 1.05rem; color: #ffd700; margin-bottom: 6px; }
+    .info-card p { font-size: 0.92rem; margin-bottom: 0; }
+
+    .gifts-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0;
+    }
+    .gift-item {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 14px; padding: 14px 8px; cursor: pointer; transition: 0.2s;
+    }
+    .gift-item:hover { background: rgba(255,215,0,0.2); transform: translateY(-2px); }
+    .gift-item .emoji { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+    .gift-item span { font-size: 0.85rem; font-weight: 600; }
+
+    #gift-modal {
+      display: none; background: #141e30; border: 2px solid #ffd700;
+      border-radius: 16px; padding: 18px; margin-top: 12px;
+    }
+    .coupon {
+      border: 2px dashed #ffd700; background: rgba(255,215,0,0.12);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- Built-in Music Toggle Button -->
+<button class="music-btn" id="music-toggle" onclick="toggleMusic()" title="Play/Pause Music">🔇</button>
+
+<div class="app-box">
+  <!-- LOCK SCREEN -->
+  <div class="page active" id="lock-screen">
+    <div style="font-size: 2.8rem; margin-bottom: 10px;">✨🤝✨</div>
+    <h1>Maheesha</h1>
+    <p>මගේ හොඳම යාළුවා වෙනුවෙන් 2027 අලුත් අවුරුදු තෑග්ග...</p>
+    <div class="quote-box">
+      "ලේ බැඳීමක් නැති වුණත්, හදවතින්ම එකට බැඳුණු යාළුකම තමයි ජීවිතේ ලස්සනම ආශිර්වාදය."
+    </div>
+    <p style="font-size: 0.9rem;">රහස් Password එක ගහලා මේක Open කරන්න 🔒</p>
+    <input type="text" id="pass-input" placeholder="Password එක: 2027" />
+    <button class="btn" onclick="unlockSite()">Unlock Friendship 🔓</button>
+    <p class="error-msg" id="error-msg">Password එක වැරදියි Maheesha! 2027 ගහලා try කරන්න 😉</p>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="page" id="page-1">
+    <div class="page-indicator">Page 1 / 9</div>
+    <h1>✨ Happy New Year 2027, Maheesha! ✨</h1>
+    <img src="https://files.catbox.moe/i3whby.jpg" alt="Maheesha" class="photo-frame" />
+    <p>මගේ ජීවිතේට හම්බුණු හොඳම සහ වටිනාම යාළුවාට, සතුට සහ සැනසීම පිරුණු සුභම සුභ අලුත් අවුරුද්දක් වේවා! 🎉🌟</p>
+    <button class="btn" onclick="goToPage(2)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page-2">
+    <div class="page-indicator">Page 2 / 9</div>
+    <h2>💫 සැබෑ යාළුකම කියන්නේ මොකක්ද?</h2>
+    <div class="quote-box">
+      "සතුටු වෙලාවට හිනාවෙන්න ඕන තරම් අය හිටියත්, කඳුළු එන වෙලාවට ළඟින් ඉඳන් හිත හදන්නේ ඇත්තම යාළුවෝ විතරයි Maheesha."
+    </div>
+    <p>2026 අවුරුද්ද පුරාවටම මගේ හැම හොඳ නරකකදීම මාව දාලා යන්නේ නැතුව ළඟින් හිටියට හදවතින්ම ස්තූතියි!</p>
+    <button class="btn" onclick="goToPage(3)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="page-3">
+    <div class="page-indicator">Page 3 / 9</div>
+    <h2>💛 Maheesha මගේ Bestie වුණේ ඇයි?</h2>
+    <div class="info-card">
+      <h3>1. කිසිම බොරුවක් නැති අවංක හිත</h3>
+      <p>වැරැද්දක් දැක්කම කෙළින්ම කියලා, මාව හැමවෙලේම හරි පාරට ගන්න ඔයාගේ අවංකකමට මම ගොඩක් ගරු කරනවා.</p>
+    </div>
+    <div class="info-card">
+      <h3>2. මාව තේරුම් ගන්න විදිය</h3>
+      <p>මම වචනයක්වත් නොකියා හිටියත් මගේ හිතේ තියෙන දේ තේරුම් ගන්න පුළුවන් කෙනෙක් ඉන්නවා නම් ඒ ඔයා විතරයි.</p>
+    </div>
+    <button class="btn" onclick="goToPage(4)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div class="page" id="page-4">
+    <div class="page-indicator">Page 4 / 9</div>
+    <h2>🔥 2026 අපේ අමතක නොවන මතක</h2>
+    <div class="info-card">
+      <h3>😂 පිස්සු වැඩ සහ හිනාව</h3>
+      <img src="https://files.catbox.moe/7kv5r5.jpg" alt="Funny Memory" class="photo-frame" />
+      <p>අපි දෙන්නා එකතු වුණාම වෙලාව යනවා දැනෙන්නේවත් නැහැ. ඒ පිස්සු මතකයන් කවදාවත් අමතක වෙන්නේ නැහැ!</p>
+    </div>
+    <div class="info-card">
+      <h3>🏔️ ලස්සන ගමන් සහ නිදහස</h3>
+      <img src="https://files.catbox.moe/5h81io.png" alt="Trip Memory" class="photo-frame" />
+      <p>2026 දී ගත කරපු හැම සුන්දර මොහොතක්ම 2027 දී තවත් ලස්සනට ඉස්සරහට අරන් යමු!</p>
+    </div>
+    <button class="btn" onclick="goToPage(5)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 5 -->
+  <div class="page" id="page-5">
+    <div class="page-indicator">Page 5 / 9</div>
+    <h2>🚀 2027 අපේ Bucket List</h2>
+    <div class="info-card">
+      <h3>✈ 1. ලස්සන Trip එකක් යමු</h3>
+      <p>2027 දී කල් දාන්නේ නැතුව අනිවාර්යයෙන්ම අපි දෙන්නා කැමතිම තැනකට ලස්සන ගමනක් යන්න ඕනේ.</p>
+    </div>
+    <div class="info-card">
+      <h3>🌟 2. අපේ හීන සැබෑ කරගමු</h3>
+      <p>2027 අවුරුද්දේ ඔයාගේ හිතේ තියෙන හැම හීනයක්ම ඒ විදියටම ඉෂ්ට වෙන්න ඕනේ Maheesha!</p>
+    </div>
+    <button class="btn" onclick="goToPage(6)">තෑගි 6ක් බලන්න 🎁 ➡</button>
+  </div>
+
+  <!-- PAGE 6 -->
+  <div class="page" id="page-6">
+    <div class="page-indicator">Page 6 / 9</div>
+    <h2>🎁 Maheesha වෙනුවෙන් තෑගි 6ක්</h2>
+    <p style="font-size: 0.9rem;">එක එක Gift Box එක touch කරලා ඇතුළේ තියෙන දේ බලන්න:</p>
+    <div class="gifts-grid">
+      <div class="gift-item" onclick="showGift('💌 මගේ සැනසීම', 'මට මොන ප්‍රශ්නයක් ආවත් බය නැතුව කතා කරන්න ඉන්න හොඳම කෙනා ඔයයි Maheesha.')">
+        <span class="emoji">💌</span><span>Gift #1</span>
+      </div>
+      <div class="gift-item" onclick="showGift('😂 Unlimited Hina', 'ඔයා එක්ක ඉන්න විනාඩියක් ගානේ මගේ හැම දුකක්ම, ස්ට්‍රෙස් එකක්ම නැති වෙලා යනවා.')">
+        <span class="emoji">😂</span><span>Gift #2</span>
+      </div>
+      <div class="gift-item" onclick="showGift('🍕 Food Partner', 'ඕනෙම වෙලාවක කෑම කන්න යන්න ඉන්න සුපිරිම පාට්නර් ඔයා තමයි!')">
+        <span class="emoji">🍕</span><span>Gift #3</span>
+      </div>
+      <div class="gift-item" onclick="showGift('🛡️ 24/7 Support', 'ජීවිතේ ඕනෙම වෙලාවක, ඕනෙම උදව්වකට මම ඔයා වෙනුවෙන් ඉන්නවා.')">
+        <span class="emoji">🛡️</span><span>Gift #4</span>
+      </div>
+      <div class="gift-item" onclick="showGift('✨ 2027 ප්‍රාර්ථනාව', '2027 අවුරුද්ද ඔයාට නිරෝගීකම, සතුට, සහ සාර්ථකත්වය පිරුණු අවුරුද්දක් වේවා!')">
+        <span class="emoji">✨</span><span>Gift #5</span>
+      </div>
+      <div class="gift-item" onclick="showGift('🤝 Besties Forever', 'වයසට ගියත් අපේ මේ යාළුකම කවදාවත් වෙනස් වෙන්නේ නැහැ!')">
+        <span class="emoji">🤝</span><span>Gift #6</span>
+      </div>
+    </div>
+    <div id="gift-modal">
+      <h3 id="gift-title" style="color:#ffd700; margin-bottom:6px;"></h3>
+      <p id="gift-desc" style="font-size:0.95rem; margin-bottom:10px;"></p>
+      <button class="btn btn-secondary" onclick="document.getElementById('gift-modal').style.display='none'">Close ✖</button>
+    </div>
+    <button class="btn" onclick="goToPage(7)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 7 -->
+  <div class="page" id="page-7">
+    <div class="page-indicator">Page 7 / 9</div>
+    <h2>✉ Open When...</h2>
+    <div class="info-card">
+      <h3>😢 ඔයාට දුක හිතුණම / තනිකමක් දැනුණම</h3>
+      <p>මතක තියාගන්න ඔයා කවදාවත් තනි වෙලා නැහැ. ඕනෙම වෙලාවක මට කෝල් එකක් හෝ මැසේජ් එකක් දාන්න Maheesha.</p>
+    </div>
+    <div class="info-card">
+      <h3>🎉 ජීවිතේ සතුටු දෙයක් වුණාම</h3>
+      <p>මුලින්ම මට කියන්න, මොකද ඔයාගේ සතුට වැඩියෙන්ම සමරන්නේ මම නිසා!</p>
+    </div>
+    <button class="btn" onclick="goToPage(8)">ඊළඟ පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 8 -->
+  <div class="page" id="page-8">
+    <div class="page-indicator">Page 8 / 9</div>
+    <h2>🎟 2027 Friendship Coupons</h2>
+    <p style="font-size:0.9rem;">මේ ඕනෙම වවුචර් එකක් 2027 අවුරුද්දේ පාවිච්චි කරන්න පුළුවන්!</p>
+    <div class="coupon">
+      <h3 style="color:#ffd700;">🍔 Free Food / Coffee Treat</h3>
+      <p style="font-size:0.9rem; margin:6px 0 0;">මේකේ Screenshot එකක් එවලා මගෙන් නොමිලේ කෑම වේලක් හෝ කෝපි එකක් ගන්න පුළුවන්!</p>
+    </div>
+    <div class="coupon">
+      <h3 style="color:#ffd700;">🎧 24/7 Listening Pass</h3>
+      <p style="font-size:0.9rem; margin:6px 0 0;">රෑ 2ට වුණත් කෝල් කරලා හිතේ තියෙන ඕනෙම දෙයක් කියවන්න පුළුවන්!</p>
+    </div>
+    <button class="btn" onclick="goToPage(9)">අවසාන පිටුවට ➡</button>
+  </div>
+
+  <!-- PAGE 9 -->
+  <div class="page" id="page-9">
+    <div class="page-indicator">Page 9 / 9 • Besties Forever</div>
+    <div style="font-size: 2.5rem; margin-bottom: 8px;">🌟🤝🌟</div>
+    <h1>Besties Forever 2027</h1>
+    <div class="quote-box">
+      "මිනිස්සු ගොඩක් ජීවිතේට ඇවිත් යයි, ඒත් හදවතේ හැමදාම රැඳෙන්නේ Maheesha වගේ සැබෑ යාළුවෝ විතරයි. 2027ත් ඉන් එහාටත් හැමදාමත් මම ඔයා ළඟින්ම ඉන්නවා!"
+    </div>
+    <p style="color:#ffd700; font-weight:800;">— Avindu kawshalya ❤️</p>
+    <button class="btn btn-secondary" onclick="goToPage(1)">🔄 මුල ඉඳන් ආයෙත් බලන්න</button>
+  </div>
+</div>
+
+<script>
+  const SECRET_PASS = "2027";
+  const musicBtn = document.getElementById("music-toggle");
+
+  let audioCtx = null;
+  let isPlaying = false;
+  let melodyTimer = null;
+  let noteIndex = 0;
+
+  const melody = [
+    { f: 261.63, d: 0.45 }, { f: 349.23, d: 0.65 }, { f: 349.23, d: 0.35 },
+    { f: 349.23, d: 0.45 }, { f: 440.00, d: 0.65 }, { f: 392.00, d: 0.35 },
+    { f: 349.23, d: 0.45 }, { f: 392.00, d: 0.65 }, { f: 440.00, d: 0.35 },
+    { f: 349.23, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 440.00, d: 0.45 },
+    { f: 523.25, d: 0.45 }, { f: 587.33, d: 1.10 }, { f: 0, d: 0.4 }
+  ];
+
+  function playNote(freq, duration) {
+    if (!audioCtx || freq === 0) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration + 0.3);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration + 0.35);
+  }
+
+  function startMusic() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (isPlaying) return;
+    isPlaying = true;
+    musicBtn.innerText = "🔊";
+
+    function step() {
+      if (!isPlaying) return;
+      const note = melody[noteIndex % melody.length];
+      playNote(note.f, note.d);
+      noteIndex++;
+      melodyTimer = setTimeout(step, note.d * 1000);
+    }
+    step();
+  }
+
+  function stopMusic() {
+    isPlaying = false;
+    clearTimeout(melodyTimer);
+    musicBtn.innerText = "🔇";
+  }
+
+  function toggleMusic() {
+    if (isPlaying) stopMusic();
+    else startMusic();
+  }
+
+  function unlockSite() {
+    const input = document.getElementById("pass-input").value.trim();
+    if (input === SECRET_PASS) {
+      document.getElementById("lock-screen").classList.remove("active");
+      document.getElementById("page-1").classList.add("active");
+      startMusic();
+    } else {
+      document.getElementById("error-msg").style.display = "block";
+    }
+  }
+
+  function goToPage(num) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page-" + num).classList.add("active");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showGift(title, desc) {
+    document.getElementById("gift-title").innerText = title;
+    document.getElementById("gift-desc").innerText = desc;
+    document.getElementById("gift-modal").style.display = "block";
+  }
+
+  // Fireworks Animation
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let particles = [];
+
+  function createFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * (canvas.height * 0.45);
+    const colors = ["#ffd700", "#00f2fe", "#ff6b6b", "#00ff88"];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 30; i++) {
+      const angle = (Math.PI * 2 * i) / 30;
+      const speed = Math.random() * 3 + 1;
+      particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color });
+    }
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, idx) => {
+      p.x += p.vx; p.y += p.vy; p.alpha -= 0.015;
+      ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      if (p.alpha <= 0) particles.splice(idx, 1);
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+  setInterval(createFirework, 1300);
+  animate();
+</script>
+</body>
+</html>
